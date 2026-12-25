@@ -2,7 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import {
   createTRPCRouter,
-  protectedProcedure,
+  publicProcedure,
   activeUserProcedure,
 } from "~/server/api/trpc";
 import { createCommentSchema, updateCommentSchema } from "~/lib/validators";
@@ -149,7 +149,7 @@ export const commentRouter = createTRPCRouter({
       return comment;
     }),
 
-  byPost: protectedProcedure
+  byPost: publicProcedure
     .input(z.object({ postId: z.string() }))
     .query(async ({ ctx, input }) => {
       const comments = await ctx.db.comment.findMany({
@@ -196,7 +196,7 @@ export const commentRouter = createTRPCRouter({
       return comments;
     }),
 
-  byAttachment: protectedProcedure
+  byAttachment: publicProcedure
     .input(z.object({ attachmentId: z.string() }))
     .query(async ({ ctx, input }) => {
       const comments = await ctx.db.comment.findMany({

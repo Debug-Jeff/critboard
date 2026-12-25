@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
+import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
 
 export const searchRouter = createTRPCRouter({
-  global: protectedProcedure
+  global: publicProcedure
     .input(z.object({ query: z.string().min(1).max(100) }))
     .query(async ({ ctx, input }) => {
       const query = input.query.trim();
@@ -83,7 +83,10 @@ export const searchRouter = createTRPCRouter({
       ]);
 
       return {
-        users,
+        users: users.map((u) => ({
+          ...u,
+          email: ctx.session?.user ? u.email : "",
+        })),
         posts,
         projects,
       };

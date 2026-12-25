@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
+import Link from "next/link";
 import { signIn } from "next-auth/react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
@@ -14,7 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
-import { Loader2, Sparkles, UserCheck } from "lucide-react";
+import { ArrowLeft, Loader2, Sparkles, UserCheck } from "lucide-react";
 import { Logo } from "~/components/ui/logo";
 
 interface CredentialsSignInProps {
@@ -22,7 +23,6 @@ interface CredentialsSignInProps {
 }
 
 function SignInForm({ demoMode = true }: CredentialsSignInProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -50,8 +50,12 @@ function SignInForm({ demoMode = true }: CredentialsSignInProps) {
     if (result?.error) {
       setError("Invalid email or password");
     } else {
-      router.push("/");
-      router.refresh();
+      const rawCallback = searchParams.get("callbackUrl");
+      const safeTarget =
+        rawCallback && rawCallback.startsWith("/") && !rawCallback.startsWith("//")
+          ? rawCallback
+          : "/";
+      window.location.assign(safeTarget);
     }
   }
 
@@ -187,6 +191,13 @@ function SignInForm({ demoMode = true }: CredentialsSignInProps) {
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Sign in
           </Button>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Browse workspace in read-only mode
+          </Link>
           <p className="text-center text-[11px] text-muted-foreground">
             CritBoard &middot; Built by Jeff Mutugi
           </p>

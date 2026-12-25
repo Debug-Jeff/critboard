@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import {
   createTRPCRouter,
+  publicProcedure,
   protectedProcedure,
   activeUserProcedure,
 } from "~/server/api/trpc";
@@ -60,7 +61,7 @@ export const uploadRouter = createTRPCRouter({
       }
     }),
 
-  getDownloadUrl: protectedProcedure
+  getDownloadUrl: publicProcedure
     .input(z.object({ key: z.string() }))
     .query(async ({ input }) => {
       if (!isStorageConfigured()) {

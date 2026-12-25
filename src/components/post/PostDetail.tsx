@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { UserAvatar } from "~/components/ui/avatar";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
   DropdownMenu,
@@ -81,6 +82,7 @@ interface PostDetailProps {
 export function PostDetail({ post }: PostDetailProps) {
   const router = useRouter();
   const { data: session } = useSession();
+  const isAuthenticated = Boolean(session?.user);
   const isAuthor = session?.user?.id === post.author.id;
   const isAdmin = session?.user?.role === "ADMIN" || session?.user?.role === "OWNER";
   const canModify = isAuthor || isAdmin;
@@ -163,43 +165,56 @@ export function PostDetail({ post }: PostDetailProps) {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={updateStatusMutation.isPending}
-                  className={`h-7 gap-1.5 rounded-full px-2.5 text-xs font-medium ${REVIEW_STATUS_META[status].badgeClass}`}
-                >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${REVIEW_STATUS_META[status].dotClass}`}
-                  />
-                  {REVIEW_STATUS_META[status].label}
-                  <ChevronDown className="h-3 w-3 opacity-70" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {REVIEW_STATUS_ORDER.map((nextStatus) => {
-                  const meta = REVIEW_STATUS_META[nextStatus];
-                  return (
-                    <DropdownMenuItem
-                      key={nextStatus}
-                      onClick={() => {
-                        setStatus(nextStatus);
-                        updateStatusMutation.mutate({
-                          id: post.id,
-                          reviewStatus: nextStatus,
-                        });
-                      }}
-                      className="gap-2"
-                    >
-                      <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} />
-                      <span>{meta.label}</span>
-                    </DropdownMenuItem>
-                  );
-                })}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {isAuthenticated ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={updateStatusMutation.isPending}
+                    className={`h-7 gap-1.5 rounded-full px-2.5 text-xs font-medium ${REVIEW_STATUS_META[status].badgeClass}`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${REVIEW_STATUS_META[status].dotClass}`}
+                    />
+                    {REVIEW_STATUS_META[status].label}
+                    <ChevronDown className="h-3 w-3 opacity-70" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {REVIEW_STATUS_ORDER.map((nextStatus) => {
+                    const meta = REVIEW_STATUS_META[nextStatus];
+                    return (
+                      <DropdownMenuItem
+                        key={nextStatus}
+                        onClick={() => {
+                          setStatus(nextStatus);
+                          updateStatusMutation.mutate({
+                            id: post.id,
+                            reviewStatus: nextStatus,
+                          });
+                        }}
+                        className="gap-2"
+                      >
+                        <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} />
+                        <span>{meta.label}</span>
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Badge
+                variant="outline"
+                title="Sign in to update review status"
+                className={`h-7 gap-1.5 rounded-full px-2.5 text-xs font-medium ${REVIEW_STATUS_META[status].badgeClass}`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${REVIEW_STATUS_META[status].dotClass}`}
+                />
+                {REVIEW_STATUS_META[status].label}
+              </Badge>
+            )}
             {canModify && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

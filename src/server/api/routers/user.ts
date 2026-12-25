@@ -118,7 +118,7 @@ export const userRouter = createTRPCRouter({
     return user;
   }),
 
-  getById: protectedProcedure
+  getById: publicProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ ctx, input }) => {
       const user = await ctx.db.user.findUnique({
@@ -137,7 +137,10 @@ export const userRouter = createTRPCRouter({
         throw new TRPCError({ code: "NOT_FOUND" });
       }
 
-      return user;
+      return {
+        ...user,
+        email: ctx.session?.user ? user.email : "",
+      };
     }),
 
   updateProfile: protectedProcedure

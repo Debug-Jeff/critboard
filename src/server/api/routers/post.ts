@@ -2,7 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import {
   createTRPCRouter,
-  protectedProcedure,
+  publicProcedure,
   activeUserProcedure,
 } from "~/server/api/trpc";
 import {
@@ -124,7 +124,7 @@ export const postRouter = createTRPCRouter({
       return post;
     }),
 
-  getById: protectedProcedure
+  getById: publicProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ ctx, input }) => {
       const post = await ctx.db.post.findUnique({
@@ -175,7 +175,7 @@ export const postRouter = createTRPCRouter({
       return post;
     }),
 
-  feed: protectedProcedure
+  feed: publicProcedure
     .input(
       paginationSchema.extend({
         reviewStatus: reviewStatusSchema.optional(),
@@ -237,7 +237,7 @@ export const postRouter = createTRPCRouter({
       return { posts, nextCursor };
     }),
 
-  byUser: protectedProcedure
+  byUser: publicProcedure
     .input(
       paginationSchema.extend({
         userId: z.string(),
@@ -298,7 +298,7 @@ export const postRouter = createTRPCRouter({
       return { posts, nextCursor };
     }),
 
-  byProject: protectedProcedure
+  byProject: publicProcedure
     .input(
       paginationSchema.extend({
         projectId: z.string(),

@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import {
   createTRPCRouter,
+  publicProcedure,
   protectedProcedure,
 } from "~/server/api/trpc";
 import { createProjectSchema, updateProjectSchema, paginationSchema } from "~/lib/validators";
@@ -43,7 +44,7 @@ export const projectRouter = createTRPCRouter({
       return project;
     }),
 
-  getById: protectedProcedure
+  getById: publicProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ ctx, input }) => {
       const project = await ctx.db.project.findUnique({
@@ -80,7 +81,7 @@ export const projectRouter = createTRPCRouter({
       };
     }),
 
-  list: protectedProcedure
+  list: publicProcedure
     .input(paginationSchema)
     .query(async ({ ctx, input }) => {
       const projects = await ctx.db.project.findMany({
@@ -109,7 +110,7 @@ export const projectRouter = createTRPCRouter({
       return { projects, nextCursor };
     }),
 
-  search: protectedProcedure
+  search: publicProcedure
     .input(z.object({ query: z.string().optional() }))
     .query(async ({ ctx, input }) => {
       const projects = await ctx.db.project.findMany({

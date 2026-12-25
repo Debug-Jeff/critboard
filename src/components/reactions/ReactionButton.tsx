@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
+import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { Button } from "~/components/ui/button";
 import {
@@ -154,6 +155,7 @@ export function ReactionButton({
   }, [reactions, currentUserId, optimisticReaction]);
 
   const handleReaction = (type: string) => {
+    if (!currentUserId) return;
     // Optimistically update
     if (optimisticReaction === type) {
       // Toggle off
@@ -257,6 +259,17 @@ export function ReactionButton({
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-2" side="top" align="start">
+          {!currentUserId ? (
+            <div className="flex items-center gap-2 px-1 py-0.5 text-xs text-muted-foreground">
+              <span>Sign in to react</span>
+              <Link
+                href="/sign-in"
+                className="font-medium text-foreground underline underline-offset-2"
+              >
+                Sign in
+              </Link>
+            </div>
+          ) : (
           <div className="flex flex-wrap gap-1 max-w-[200px]">
             {allReactions.map((reaction) => {
               const userReacted = optimisticReaction === reaction.type;
@@ -293,6 +306,7 @@ export function ReactionButton({
               );
             })}
           </div>
+          )}
         </PopoverContent>
       </Popover>
 

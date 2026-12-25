@@ -1,7 +1,7 @@
 import { z } from "zod";
 import {
   createTRPCRouter,
-  protectedProcedure,
+  publicProcedure,
   activeUserProcedure,
 } from "~/server/api/trpc";
 import { toggleReactionSchema } from "~/lib/validators";
@@ -90,7 +90,7 @@ export const reactionRouter = createTRPCRouter({
       return { added: true, type: input.type, id: reaction.id };
     }),
 
-  byPost: protectedProcedure
+  byPost: publicProcedure
     .input(z.object({ postId: z.string() }))
     .query(async ({ ctx, input }) => {
       const reactions = await ctx.db.reaction.findMany({
@@ -125,7 +125,7 @@ export const reactionRouter = createTRPCRouter({
       return grouped;
     }),
 
-  byComment: protectedProcedure
+  byComment: publicProcedure
     .input(z.object({ commentId: z.string() }))
     .query(async ({ ctx, input }) => {
       const reactions = await ctx.db.reaction.findMany({
@@ -161,7 +161,7 @@ export const reactionRouter = createTRPCRouter({
     }),
 
   // Custom emoji management
-  listEmoji: protectedProcedure.query(async ({ ctx }) => {
+  listEmoji: publicProcedure.query(async ({ ctx }) => {
     const emojis = await ctx.db.customEmoji.findMany({
       orderBy: { name: "asc" },
     });

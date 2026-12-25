@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "~/lib/utils";
-import { Home, FolderOpen, Bell, Plus, Settings, User, Shield, FileText, Search, LogOut } from "lucide-react";
+import { Home, FolderOpen, Bell, Plus, Settings, User, Shield, FileText, Search, LogOut, LogIn } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -79,29 +79,36 @@ interface MainNavProps {
     email: string;
     image?: string | null;
     role: "MEMBER" | "ADMIN" | "OWNER";
-  };
+  } | null;
 }
 
 export function MainNav({ user }: MainNavProps) {
   const pathname = usePathname();
   const [composeOpen, setComposeOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const isAuthenticated = Boolean(user);
 
   // Fetch current user data to get fresh avatar URL (session may be stale)
-  const { data: currentUser } = api.user.me.useQuery();
+  const { data: currentUser } = api.user.me.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
 
   // Fetch unread notification count
-  const { data: unreadCount } = api.notification.unreadCount.useQuery();
+  const { data: unreadCount } = api.notification.unreadCount.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
 
   // Hide badge when on notifications page
   const isOnNotifications = pathname === "/notifications";
-  const showNotificationBadge = !isOnNotifications && (unreadCount ?? 0) > 0;
+  const showNotificationBadge = isAuthenticated && !isOnNotifications && (unreadCount ?? 0) > 0;
 
   // Use fresh avatar from API if available, otherwise fall back to session
-  const avatarUrl = currentUser?.avatarUrl ?? user.image;
+  const avatarUrl = currentUser?.avatarUrl ?? user?.image;
 
   // Always fetch drafts to know whether to show popover or direct link
-  const { data: drafts, error: draftsError } = api.draft.list.useQuery();
+  const { data: drafts, error: draftsError } = api.draft.list.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
 
   // Log error for debugging
   if (draftsError) {
@@ -196,7 +203,7 @@ export function MainNav({ user }: MainNavProps) {
             </TooltipContent>
           </Tooltip>
 
-          {navItemsAfterSearch.map((item) => {
+          {isAuthenticated && navItemsAfterSearch.map((item) => {
             const isActive =
               pathname === item.href ||
               (item.href !== "/" && pathname.startsWith(item.href));
@@ -231,7 +238,19 @@ export function MainNav({ user }: MainNavProps) {
           })}
 
           {/* Compose button - direct link if no drafts, popover if drafts exist */}
-          {hasDrafts ? (
+          {!isAuthenticated ? (
+            <Tooltip delayDuration={0}>
+              <TooltipTrigger asChild>
+                <Link
+                  href="/sign-in?callbackUrl=/compose"
+                  className="flex h-12 w-12 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-secondary/50 hover:text-foreground"
+                >
+                  <Plus className="h-6 w-6" />
+                </Link>
+              </TooltipTrigger>
+              <TooltipContent side="right">Sign in to post</TooltipContent>
+            </Tooltip>
+          ) : hasDrafts ? (
             <Popover open={composeOpen} onOpenChange={setComposeOpen}>
               <Tooltip delayDuration={0}>
                 <TooltipTrigger asChild>
@@ -302,8 +321,9 @@ export function MainNav({ user }: MainNavProps) {
           )}
         </nav>
 
-        {/* Profile at bottom */}
+        {/* Profile / Sign in at bottom */}
         <div className="flex flex-col items-center gap-1 pb-4">
+          {user ? (
           <DropdownMenu>
             <Tooltip delayDuration={0}>
               <TooltipTrigger asChild>
@@ -348,13 +368,26 @@ export function MainNav({ user }: MainNavProps) {
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="text-destructive focus:bg-destructive focus:text-destructive-foreground"
-                onClick={() => signOut({ callbackUrl: "/sign-in" })}
+                onClick={() => signOut({ callbackUrl: "/" })}
               >
                 <LogOut className="mr-2 h-4 w-4" />
                 Sign out
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          ) : (
+            <Tooltip delayDuration={0}>
+              <TooltipTrigger asChild>
+                <Link
+                  href="/sign-in"
+                  className="flex h-12 w-12 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-secondary/50 hover:text-foreground"
+                >
+                  <LogIn className="h-5 w-5" />
+                </Link>
+              </TooltipTrigger>
+              <TooltipContent side="right">Sign in</TooltipContent>
+            </Tooltip>
+          )}
         </div>
       </aside>
 
@@ -398,7 +431,7 @@ export function MainNav({ user }: MainNavProps) {
           <Search className="h-6 w-6" />
         </Link>
 
-        {mobileNavItemsAfterSearch.map((item) => {
+        {isAuthenticated && mobileNavItemsAfterSearch.map((item) => {
           const isActive =
             pathname === item.href ||
             (item.href !== "/" && pathname.startsWith(item.href));
@@ -427,7 +460,14 @@ export function MainNav({ user }: MainNavProps) {
         })}
 
         {/* Mobile Compose button - direct link if no drafts, popover if drafts exist */}
-        {hasDrafts ? (
+        {!isAuthenticated ? (
+          <Link
+            href="/sign-in?callbackUrl=/compose"
+            className="flex h-12 w-12 flex-col items-center justify-center rounded-xl text-muted-foreground transition-colors"
+          >
+            <Plus className="h-6 w-6" />
+          </Link>
+        ) : hasDrafts ? (
           <Popover>
             <PopoverTrigger asChild>
               <button className="flex h-12 w-12 flex-col items-center justify-center rounded-xl text-muted-foreground transition-colors">
@@ -480,18 +520,27 @@ export function MainNav({ user }: MainNavProps) {
           </Link>
         )}
 
-        {/* Profile tab */}
-        <Link
-          href={`/user/${user.id}`}
-          className={cn(
-            "flex h-12 w-12 flex-col items-center justify-center rounded-xl transition-colors",
-            pathname.startsWith("/user/")
-              ? "text-foreground"
-              : "text-muted-foreground"
-          )}
-        >
-          <User className="h-6 w-6" />
-        </Link>
+        {/* Profile / Sign in tab */}
+        {user ? (
+          <Link
+            href={`/user/${user.id}`}
+            className={cn(
+              "flex h-12 w-12 flex-col items-center justify-center rounded-xl transition-colors",
+              pathname.startsWith("/user/")
+                ? "text-foreground"
+                : "text-muted-foreground"
+            )}
+          >
+            <User className="h-6 w-6" />
+          </Link>
+        ) : (
+          <Link
+            href="/sign-in"
+            className="flex h-12 w-12 flex-col items-center justify-center rounded-xl text-muted-foreground transition-colors"
+          >
+            <LogIn className="h-5 w-5" />
+          </Link>
+        )}
       </nav>
     </>
   );

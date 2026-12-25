@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 import { api } from "~/lib/trpc/client";
 import { Button } from "~/components/ui/button";
 import { Card, CardHeader } from "~/components/ui/card";
@@ -44,6 +45,8 @@ function SignedCoverImage({ url, name }: { url: string; name: string }) {
 }
 
 export default function ProjectsPage() {
+  const { data: session } = useSession();
+  const isAuthenticated = Boolean(session?.user);
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -106,12 +109,20 @@ export default function ProjectsPage() {
       <StickyPageHeader>
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold">Projects</h1>
-          <Button asChild>
-            <Link href="/projects/new">
-              <Plus className="h-4 w-4" />
-              New Project
-            </Link>
-          </Button>
+          {isAuthenticated ? (
+            <Button asChild>
+              <Link href="/projects/new">
+                <Plus className="h-4 w-4" />
+                New Project
+              </Link>
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/sign-in?callbackUrl=/projects/new">
+                Sign in to create
+              </Link>
+            </Button>
+          )}
         </div>
       </StickyPageHeader>
 

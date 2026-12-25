@@ -76,6 +76,24 @@ export const authConfig: NextAuthConfig = {
       if (auth?.user?.deactivated) {
         return Response.redirect(new URL("/deactivated", request.url));
       }
+
+      const { pathname } = request.nextUrl;
+
+      // Public read-only workspace routes — guests can browse feed, projects,
+      // posts, threaded comments, search, and profiles without hitting an auth wall.
+      // All write/edit/admin routes still require authentication.
+      const isReadOnlyPublicRoute =
+        pathname === "/" ||
+        pathname === "/projects" ||
+        pathname === "/search" ||
+        /^\/projects\/(?!new(?:\/|$))[^/]+$/.test(pathname) ||
+        /^\/post\/[^/]+$/.test(pathname) ||
+        /^\/user\/[^/]+$/.test(pathname);
+
+      if (isReadOnlyPublicRoute) {
+        return true;
+      }
+
       return !!auth?.user;
     },
   },

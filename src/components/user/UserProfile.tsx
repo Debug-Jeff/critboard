@@ -79,7 +79,7 @@ export function UserProfile({ user }: UserProfileProps) {
               </span>
             )}
           </div>
-          <p className="text-muted-foreground">{user.email}</p>
+          {user.email && <p className="text-muted-foreground">{user.email}</p>}
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Calendar className="h-4 w-4" />
             <span>Joined {formatRelativeTime(new Date(user.createdAt))}</span>

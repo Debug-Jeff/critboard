@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 import { UserAvatar } from "~/components/ui/avatar";
 import { Button } from "~/components/ui/button";
 import { formatRelativeTime } from "~/lib/utils";
@@ -94,6 +95,8 @@ function CommentContent({ content }: { content: unknown }) {
 }
 
 export function CommentThread({ comment, postId }: CommentThreadProps) {
+  const { data: session } = useSession();
+  const isAuthenticated = Boolean(session?.user);
   const [showReplyForm, setShowReplyForm] = useState(false);
 
   return (
@@ -126,15 +129,17 @@ export function CommentThread({ comment, postId }: CommentThreadProps) {
               reactions={comment.reactions}
               count={comment.reactions.length}
             />
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 gap-1 px-2 text-xs text-muted-foreground"
-              onClick={() => setShowReplyForm(!showReplyForm)}
-            >
-              <MessageCircle className="h-3 w-3" />
-              Reply
-            </Button>
+            {isAuthenticated && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 gap-1 px-2 text-xs text-muted-foreground"
+                onClick={() => setShowReplyForm(!showReplyForm)}
+              >
+                <MessageCircle className="h-3 w-3" />
+                Reply
+              </Button>
+            )}
           </div>
         </div>
       </div>
