@@ -199,7 +199,7 @@ function SignInForm({ demoMode = true }: CredentialsSignInProps) {
             Browse workspace in read-only mode
           </Link>
           <p className="text-center text-[11px] text-muted-foreground">
-            CritBoard &middot; Built by Jeff Mutugi
+            CritBoard &middot; Team &amp; Client Review Hub
           </p>
         </CardFooter>
       </form>

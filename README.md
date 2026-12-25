@@ -23,4 +23,4 @@ Next.js 15 (App Router) · TypeScript · tRPC v11 · Prisma · PostgreSQL (Neon)
 4. Deploy — Vercel runs `prisma migrate deploy && next build` automatically. On first visit to `/sign-in`, the demo workspace seeds itself automatically.
 
 ## License
-MIT License. See [LICENSE](./LICENSE) if included.
+MIT License. See [LICENSE](./LICENSE).
