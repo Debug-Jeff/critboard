@@ -1,0 +1,12 @@
+node_modules
+# Keep environment variables out of version control
+.env
+.env*.local
+.vercel
+
+/generated/prisma
+.next
+debug-storybook.log
+storybook-static
+tsconfig.tsbuildinfo
+.env*

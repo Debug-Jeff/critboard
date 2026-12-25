@@ -1,0 +1,9 @@
+{
+  "buildCommand": "npm run build:prod",
+  "crons": [
+    {
+      "path": "/api/cron/reset-demo",
+      "schedule": "0 3 * * *"
+    }
+  ]
+}
